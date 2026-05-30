@@ -204,8 +204,8 @@ export function LongVideoMode({ models, setToast }) {
           {job && (
             <div className="phases">
               {phases.map((p) => {
-                const isActive = job.phase === p.id
-                const isDone = phases.findIndex((x) => x.id === job.phase) > phases.findIndex((x) => x.id === p.id)
+                const isActive = job.phase === p.id && job.status !== 'done' && job.status !== 'error' && job.status !== 'canceled'
+                const isDone = job.status === 'done' || phases.findIndex((x) => x.id === job.phase) > phases.findIndex((x) => x.id === p.id)
                 const pct = isDone ? 100 : isActive ? (job.progress ?? 0) : 0
                 return (
                   <div key={p.id} className={`phase-row ${isActive ? 'active' : ''} ${isDone ? 'done' : ''}`}>

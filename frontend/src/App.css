@@ -101,32 +101,35 @@
 .brand {
   display: flex;
   align-items: center;
-  gap: 0.625rem;
+  gap: 0.7rem;
 }
 
-.brand-logo {
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-sm);
-  background: linear-gradient(135deg, var(--accent) 0%, var(--success) 100%);
-  display: grid;
-  place-items: center;
-  color: white;
-  font-weight: 700;
-  font-size: 14px;
-  box-shadow: var(--shadow-sm);
+.brand svg {
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 4px rgba(31, 69, 48, 0.18));
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+  line-height: 1;
 }
 
 .brand-title {
-  font-size: 1.05rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--accent);
+  font-family: var(--font-body);
 }
 
 .brand-subtitle {
-  font-size: 0.78rem;
-  color: var(--text-muted);
-  letter-spacing: 0.01em;
+  font-size: 0.62rem;
+  color: var(--text-3);
+  letter-spacing: 0.18em;
+  font-weight: 600;
+  text-transform: uppercase;
 }
 
 .header-actions {
@@ -183,55 +186,39 @@
   display: block;
 }
 
-/* Mode grid — kısa video için eski 2 kolon layout */
-.mode-grid {
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 1.5rem;
-  align-items: start;
-}
-
-@media (max-width: 900px) {
-  .mode-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* Uzun video mode layout (3 kart: upload, kontrol, transcript) */
-.long-mode {
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 1.5rem;
-  align-items: start;
-}
-
-@media (max-width: 900px) {
-  .long-mode {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* Live mode layout (video + history yanyana) */
+/* Video & live mode — yan-yana 2 kolon: sol (video + kontrol), sağ (transkript) */
+.mode-grid,
 .live-mode {
   display: grid;
-  grid-template-columns: 1.5fr 1fr;
+  grid-template-columns: 1.25fr 1fr;
   gap: 1.5rem;
-  align-items: start;
+  align-items: stretch;
 }
 
 @media (max-width: 900px) {
+  .mode-grid,
   .live-mode {
     grid-template-columns: 1fr;
   }
 }
 
-/* ─── Kart temel stili ────────────────────────────────── */
+.left-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+/* ─── Kart temel stili (cream glass) ─────────────────── */
 
 .card {
-  background: var(--bg-1);
+  background: color-mix(in srgb, var(--bg-1) 86%, transparent);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   overflow: hidden;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: var(--shadow);
 }
 
 .card-header {
@@ -874,16 +861,41 @@
   background: #000;
   border-radius: var(--radius);
   overflow: hidden;
-  aspect-ratio: 16/9;
   border: 1px solid var(--border);
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0.4rem 0.5rem 0.3rem;
 }
 
 .live-video {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  transform: scaleX(-1); /* ön kamera mirror */
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain; /* replay'de doğru oran, taşmaz */
   display: block;
+  /* transform inline style ile kontrol edilir (mirror toggle) — !important YOK */
+}
+
+/* Transkript satırında oynat ikonu */
+.seg-play {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 0.4rem;
+  color: var(--accent);
+  opacity: 0.7;
+}
+
+.seg-play svg {
+  width: 10px;
+  height: 10px;
+}
+
+.seg-row.noclick {
+  cursor: default;
 }
 
 .live-caption-overlay {
@@ -996,4 +1008,990 @@
   opacity: 0.6;
   pointer-events: none;
   cursor: not-allowed;
+}
+
+/* ─── Yatay Kontrol Çubuğu (video altı) ─────────── */
+
+.control-bar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 0.85rem 1.1rem;
+  background: color-mix(in srgb, var(--bg-1) 88%, transparent);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+@media (max-width: 720px) {
+  .control-bar {
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
+  }
+}
+
+/* — Sol: Mod göstergesi badge — */
+.feature-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.8rem 0.4rem 0.7rem;
+  border-radius: var(--radius-xl);
+  background: var(--accent-badge-bg);
+  color: var(--accent-badge-fg);
+  font-size: 0.82rem;
+  font-weight: 500;
+  white-space: nowrap;
+  border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.feature-badge-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.feature-badge-text strong {
+  font-weight: 700;
+  margin-left: 0.15rem;
+}
+
+/* — Orta: kontrol grupları — */
+.control-bar-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.control-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.control-label {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-2);
+  letter-spacing: 0.005em;
+}
+
+.hint-inline {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* — Modern switch (Ses Kullanımı) — */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 42px;
+  height: 24px;
+  cursor: pointer;
+}
+
+.switch input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+
+.switch-track {
+  position: absolute;
+  inset: 0;
+  background: var(--bg-3);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  transition: background 0.18s, border-color 0.18s;
+}
+
+.switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #f7f1de;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+  transition: transform 0.18s;
+}
+
+.switch input:checked + .switch-track {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.switch input:checked + .switch-track .switch-thumb {
+  transform: translateX(18px);
+  background: #fff;
+}
+
+.switch input:disabled + .switch-track {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* — Segmented capsule (Model Tipi: Hızlı | Kapsamlı) — */
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  background: var(--bg-3);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  gap: 2px;
+}
+
+.segmented-option {
+  border: 0;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 0.82rem;
+  font-weight: 500;
+  padding: 0.38rem 0.95rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+  line-height: 1.1;
+}
+
+.segmented-option:hover:not(:disabled):not(.active) {
+  color: var(--text-1);
+}
+
+.segmented-option.active {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+
+.segmented-option:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* — Sağ: pill-shape primary BAŞLA — */
+.control-bar-right {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.btn-pill-start {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 160px;
+  padding: 0.85rem 1.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--accent-strong);
+  background: var(--accent-strong);
+  color: #fff;
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(31, 69, 48, 0.28);
+  transition: background 0.15s, transform 0.05s, box-shadow 0.15s;
+}
+
+.btn-pill-start:not(:disabled):hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 6px 18px rgba(31, 69, 48, 0.38);
+}
+
+.btn-pill-start:not(:disabled):active {
+  transform: translateY(1px);
+}
+
+.btn-pill-start:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.btn-pill-start.danger {
+  background: var(--error);
+  border-color: var(--error);
+  box-shadow: 0 4px 14px rgba(179, 49, 31, 0.3);
+}
+
+.btn-pill-start.danger:not(:disabled):hover {
+  background: var(--error-soft);
+  border-color: var(--error-soft);
+}
+
+/* — Opsiyonel ses dosyası şeridi — */
+.audio-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.9rem 1.1rem;
+  background: color-mix(in srgb, var(--bg-1) 88%, transparent);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+/* — Sağ panel: transkript kartı tüm yüksekliği doldurur — */
+.right-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-height: 100%;
+}
+
+.right-panel > .card:first-child {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.right-panel > .card:first-child > .card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.right-panel > .card:first-child .result-box {
+  flex: 1;
+}
+
+.transcript-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.transcript-card > .card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.transcript-empty {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 2rem 1rem;
+  text-align: center;
+}
+
+/* — Mod sekmeleri: cream tonlarına uyum — */
+.mode-tabs {
+  grid-template-columns: repeat(2, 1fr);
+  max-width: 420px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.mode-tab {
+  justify-content: center;
+  border-radius: 999px;
+  padding: 0.6rem 1.1rem;
+}
+
+.mode-tab-label {
+  flex: initial;
+}
+
+.mode-tab.active {
+  background: var(--bg-1);
+  border-color: var(--border-strong);
+  color: var(--text-1);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ─── Layout sıkıştırma: ekrana sığsın, scroll olmasın ─── */
+
+.app {
+  height: 100vh;           /* sabit yükseklik — content asla taşıramaz */
+  max-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.app-header {
+  padding: 0.55rem 1.5rem;
+}
+
+.mode-tabs {
+  margin: 0.7rem auto 0;
+}
+
+.app-main {
+  padding: 0.65rem 1.5rem 0.65rem;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;       /* flex child'lar parent'ı taşıramasın */
+  flex: 1 1 0;
+}
+
+.app-main > * {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.mode-grid,
+.live-mode {
+  min-height: 0;
+  height: 100%;
+  align-items: stretch;
+  gap: 1rem;
+  overflow: hidden;     /* grid içeriği taşıramaz */
+}
+
+/* Sağ panel de aynı şekilde shrink edebilsin */
+.right-panel {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.app-footer {
+  padding: 0.45rem 1.5rem;
+  font-size: 0.7rem;
+}
+
+/* Video kartı: yüksekliğe sığsın, ASLA control-bar'ı taşırmasın */
+.video-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1 1 0;          /* mevcut tüm alanı doldur (control-bar dışı) */
+  overflow: hidden;     /* portrait videolar bile dışına çıkamaz */
+}
+
+.video-wrap > .card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1 1 0;
+  overflow: hidden;
+}
+
+.video-card {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Video card body: header'dan sonra kalan tüm alanı doldur */
+.video-card > .card-header {
+  flex-shrink: 0;
+}
+
+/* Video yüklenmemişken: küçük drop kutusu (aspect-ratio inline). */
+.dropzone {
+  margin: 0.4rem 0.5rem 0.3rem;
+  min-height: 100px;
+  max-height: 100%;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Video YÜKLENMİŞSE: tüm card-body'i kapla, içeriğini object-fit:contain ile sığdır.
+   Aspect-ratio'yu UNUTUR; gerçek video oranı <video> elementinin contain ile
+   yatay/dikey ortalamasıyla doğal halde gelir. */
+.dropzone.has-video {
+  flex: 1 1 0;
+  min-height: 0;
+  height: auto;
+  aspect-ratio: auto !important;
+  max-width: none !important;
+  margin: 0.4rem 0.5rem 0.3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+  overflow: hidden;
+}
+
+.dropzone.has-video .dropzone-video {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;   /* dikey videoda yanlarda siyah, taşmaz */
+  display: block;
+}
+
+/* video-actions / video-meta: sabit, video alanını yemez */
+.video-actions,
+.video-meta {
+  flex-shrink: 0;
+}
+
+.video-card .card-header {
+  padding: 0.55rem 0.9rem;
+}
+
+.video-actions {
+  padding: 0 0.75rem 0.4rem;
+}
+
+.video-meta {
+  padding: 0 0.75rem 0.6rem;
+  font-size: 0.72rem;
+}
+
+.left-stack {
+  gap: 0.55rem;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Video üzeri uyarı / progress overlay */
+.video-overlay-warn {
+  position: absolute;
+  top: 0.9rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.85rem;
+  background: rgba(179, 49, 31, 0.92);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 500;
+  border-radius: 999px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(6px);
+  z-index: 3;
+  animation: fade-in 0.18s ease-out;
+}
+
+.video-overlay-warn.processing {
+  background: rgba(31, 69, 48, 0.92);
+}
+
+.video-overlay-warn svg {
+  flex-shrink: 0;
+}
+
+/* Kontrol çubuğu sıkıştırma */
+.control-bar {
+  padding: 0.6rem 0.9rem;
+  flex-shrink: 0;       /* control-bar daima sabit yükseklik, video alanı küçülür */
+  transition: padding 0.2s ease, gap 0.2s ease;
+}
+
+/* BAŞLA basılınca → seçenekler kaybolur. Bar tamamen şeffaflaşır, ince kalır:
+   video alanı bu satırdaki boşluğun büyük çoğunluğunu kazanır. */
+.control-bar.collapsed {
+  grid-template-columns: 1fr;
+  padding: 0.25rem 0.4rem;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.control-bar.collapsed .control-bar-right {
+  justify-content: flex-end;
+}
+
+/* ─── Alt şerit: video bilgisi + tek dinamik buton ──── */
+
+.bottom-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 0.85rem;
+  background: color-mix(in srgb, var(--bg-1) 80%, transparent);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  flex-shrink: 0;
+  min-height: 0;
+}
+
+.bottom-info {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.bottom-info-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 240px;
+}
+
+.bottom-info-meta {
+  font-size: 0.78rem;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.bottom-info-dot {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.bottom-action {
+  flex-shrink: 0;
+}
+
+/* Video card: header'ı kaldırıldı, padding sıkı */
+.video-card {
+  padding: 0;
+}
+
+/* ─── Seçenekler satırı (yalnızca idle) ──────────── */
+
+.options-row {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  padding: 0.55rem 0.9rem;
+  background: color-mix(in srgb, var(--bg-1) 80%, transparent);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  flex-shrink: 0;
+}
+
+/* Boş segment (dudak/konuşma yok) — placeholder satır */
+.seg-row.empty {
+  border-style: dashed;
+  background: color-mix(in srgb, var(--warning) 6%, transparent);
+}
+
+.seg-text-empty {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-style: italic;
+  color: var(--warning);
+  font-size: 0.85rem;
+}
+
+.seg-text-empty svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+.seg-row.empty.active {
+  border-style: solid;
+  border-color: var(--warning);
+  background: color-mix(in srgb, var(--warning) 14%, var(--bg-1));
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--warning) 25%, transparent);
+}
+
+/* Boş / hata durumu için zengin status kutusu */
+.result-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1.5rem 1rem;
+  text-align: center;
+  height: 100%;
+  min-height: 0;
+}
+
+.result-status-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--warning) 18%, var(--bg-1));
+  color: var(--warning);
+  margin-bottom: 0.3rem;
+}
+
+.result-status-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.result-status-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.result-status-msg {
+  font-size: 0.82rem;
+  color: var(--text-3);
+  max-width: 320px;
+  line-height: 1.45;
+}
+
+/* ─── Transkript: canlı senkron + loading ──────────── */
+
+.transcript-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.transcript-card > .card-header {
+  flex-shrink: 0;
+}
+
+.transcript-card > .card-body {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 0;
+  padding: 0.7rem 0.85rem 0.85rem;
+  overflow: hidden;
+}
+
+.transcript-stream {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  line-height: 1.55;
+  display: flex;
+  flex-direction: column;
+}
+
+.transcript-words {
+  display: block;
+  word-spacing: 0.15rem;
+}
+
+.tw {
+  display: inline;
+  margin-right: 0.28rem;
+  padding: 0 0.1rem;
+  border-radius: 4px;
+  transition: background 0.15s, color 0.15s, opacity 0.2s;
+}
+
+.tw.past {
+  color: var(--text-2);
+  opacity: 0.78;
+}
+
+.tw.now {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 1px 4px rgba(31, 69, 48, 0.25);
+}
+
+.tw.future {
+  color: var(--text-muted);
+  opacity: 0.55;
+}
+
+/* Loading animasyonu — kullanıcı çalıştığını anlasın */
+.transcript-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  padding: 1.5rem 1rem;
+  text-align: center;
+}
+
+.loading-dots {
+  display: inline-flex;
+  gap: 0.4rem;
+}
+
+.loading-dots span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: dot-bounce 1.1s ease-in-out infinite;
+}
+
+.loading-dots span:nth-child(2) { animation-delay: 0.18s; }
+.loading-dots span:nth-child(3) { animation-delay: 0.36s; }
+
+@keyframes dot-bounce {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+  40% { transform: translateY(-6px); opacity: 1; }
+}
+
+.loading-text {
+  font-size: 0.88rem;
+  color: var(--text-2);
+  font-weight: 500;
+}
+
+.loading-pulse {
+  width: 70%;
+  max-width: 240px;
+  height: 4px;
+  background: var(--bg-3);
+  border-radius: 2px;
+  overflow: hidden;
+  position: relative;
+}
+
+.loading-pulse::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  border-radius: inherit;
+  animation: pulse-slide 1.4s ease-in-out infinite;
+}
+
+@keyframes pulse-slide {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(250%); }
+}
+
+.transcript-meta {
+  flex-shrink: 0;
+}
+
+.transcript-meta .metrics-grid {
+  grid-template-columns: repeat(auto-fill, minmax(95px, 1fr));
+  gap: 0.4rem;
+}
+
+.transcript-meta .metric {
+  padding: 0.45rem 0.55rem;
+}
+
+.transcript-meta .metric-value {
+  font-size: 0.95rem;
+}
+
+/* ─── Chunk / segment tabanlı transkript ──────────── */
+
+.seg-count {
+  color: var(--text-muted);
+  font-weight: 500;
+  margin-left: 0.3rem;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* Transkript header: başlık + export butonları yan yana, sığmazsa sarar */
+.transcript-header {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  row-gap: 0.45rem;
+}
+
+/* Transkript dışa aktarım butonları */
+.export-row {
+  display: inline-flex;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-left: auto;
+}
+
+.btn-export {
+  padding: 0.3rem 0.55rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  text-decoration: none;
+  line-height: 1;
+}
+
+.btn-export svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* Aktif yapılandırma chip'leri — ne çalışıyor / ne tetiklendi */
+.run-config {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.5rem;
+  flex-shrink: 0;
+}
+
+.run-config-chip {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  background: var(--accent-badge-bg);
+  color: var(--accent-badge-fg);
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+  white-space: nowrap;
+}
+
+.transcript-phase {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.5rem 0.7rem;
+  margin-bottom: 0.5rem;
+  background: color-mix(in srgb, var(--accent) 8%, var(--bg-2));
+  border: 1px solid color-mix(in srgb, var(--accent) 20%, var(--border));
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+}
+
+.transcript-phase .loading-dots {
+  flex-shrink: 0;
+}
+
+.transcript-phase .loading-dots span {
+  width: 7px;
+  height: 7px;
+}
+
+.phase-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.phase-name {
+  font-size: 0.78rem;
+  color: var(--text-2);
+  font-weight: 500;
+}
+
+.phase-bar {
+  height: 3px;
+  background: var(--bg-3);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.phase-bar-fill {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.35s ease;
+}
+
+.transcript-segments {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  flex: 1;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.seg-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  padding: 0.5rem 0.7rem;
+  background: color-mix(in srgb, var(--bg-1) 70%, transparent);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.14s, border-color 0.14s, box-shadow 0.14s, transform 0.05s;
+  font-family: var(--font-body);
+}
+
+.seg-row:hover {
+  background: var(--bg-2);
+  border-color: var(--border-strong);
+}
+
+.seg-row.active {
+  background: color-mix(in srgb, var(--accent) 14%, var(--bg-1));
+  border-color: var(--accent);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.seg-row.past {
+  opacity: 0.72;
+}
+
+.seg-row.future {
+  opacity: 0.95;
+}
+
+.seg-time {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.seg-row.active .seg-time {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.seg-text {
+  font-size: 0.93rem;
+  color: var(--text-1);
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+.seg-row.active .seg-text {
+  color: var(--accent-strong);
+  font-weight: 500;
+}
+
+/* Dropzone: dikey video moduna geçiş */
+.dropzone.portrait {
+  max-width: 360px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* No-scroll garantisi: html/body de overflow gizle */
+html,
+body {
+  height: 100vh;
+  overflow: hidden;
+}
+
+#root {
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }

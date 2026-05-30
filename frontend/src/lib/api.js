@@ -62,10 +62,11 @@ export async function inferShort({ file, model = 'video', audioFile = null, deco
 
 // ─── Long video (async + SSE) ───────────────────────────
 
-export async function startLongJob({ file, model = 'video' }) {
+export async function startLongJob({ file, model = 'video', decodeMode = 'beam_lm' }) {
   const form = new FormData()
   form.append('file', file)
   form.append('model', model)
+  form.append('decode_mode', decodeMode)
   return request('/api/infer_long', { method: 'POST', body: form })
 }
 
@@ -81,13 +82,19 @@ export function streamJob(jobId, onEvent, onError) {
     try {
       const data = JSON.parse(e.data)
       onEvent?.(data)
+      // End stream if backend says it's finished or errored
+      if (['done', 'error', 'canceled'].includes(data.status)) {
+        es.close()
+      }
     } catch (err) {
       onError?.(err)
     }
   }
   es.onerror = (err) => {
-    onError?.(err)
-    es.close()
+    console.warn('SSE warning/interrupted, browser will auto-reconnect...', err)
+    // Do NOT call es.close() here! 
+    // Under heavy CPU load (e.g. PyTorch inference), network loops can starve and cause temporary disconnects.
+    // EventSource will automatically attempt to reconnect.
   }
   return () => es.close()
 }
@@ -100,8 +107,10 @@ export const getSubtitlesUrl = (jobId) => `${API_BASE}/api/jobs/${jobId}/subtitl
  * WebSocket bağlantısı aç — live mode için.
  * onMessage: {type: 'raw'|'corrected'|'error', text?, message?, timestamp?}
  */
-export function openLiveSocket({ model = 'av-fusion', onOpen, onMessage, onClose, onError } = {}) {
-  const ws = new WebSocket(`${WS_BASE}/ws/live?model=${encodeURIComponent(model)}`)
+export function openLiveSocket({ model = 'av-fusion', decode = 'beam_lm', onOpen, onMessage, onClose, onError } = {}) {
+  const ws = new WebSocket(
+    `${WS_BASE}/ws/live?model=${encodeURIComponent(model)}&decode=${encodeURIComponent(decode)}`
+  )
   ws.binaryType = 'arraybuffer'
   ws.onopen = () => onOpen?.()
   ws.onmessage = (event) => {

@@ -110,4 +110,11 @@ export const Icon = {
       <polyline points="9 12 11 14 15 10" />
     </svg>
   ),
+  lips: (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 12c2.5-3 5-4.5 9-4.5S18.5 9 21 12c-2.5 3-5 4.5-9 4.5S5.5 15 3 12z" />
+      <path d="M3 12c2.5 1.5 5 2.2 9 2.2s6.5-.7 9-2.2" />
+      <path d="M12 7.5V12" />
+    </svg>
+  ),
 }

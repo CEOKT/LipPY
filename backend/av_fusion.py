@@ -36,7 +36,7 @@ import torch.nn.functional as F
 
 from backend.vocab import BLANK_IDX, indices_to_text, get_pyctcdecode_labels
 from backend.roi import video_to_roi_array
-from backend.decode_utils import greedy_ctc_decode
+from backend.decode_utils import greedy_ctc_decode, ascii_safe_path
 
 ROOT = Path(__file__).resolve().parent.parent
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -362,7 +362,7 @@ def _get_fusion_beam_decoder(with_lm: bool = True):
     alpha = float(os.environ.get("LIPPY_KENLM_ALPHA", 0.5))
     beta = float(os.environ.get("LIPPY_KENLM_BETA", 0.5))
     try:
-        decoder = build_ctcdecoder(labels, kenlm_model_path=lm_path,
+        decoder = build_ctcdecoder(labels, kenlm_model_path=ascii_safe_path(lm_path),
                                    alpha=alpha, beta=beta, unigrams=unigrams)
     except Exception as e:
         return None, f"KenLM decoder olusturulamadi: {e}"

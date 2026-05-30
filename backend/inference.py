@@ -25,7 +25,7 @@ import torch
 from backend.models import LipPhonemeModel
 from backend.vocab import BLANK_IDX, indices_to_text, get_pyctcdecode_labels
 from backend.roi import video_to_roi_array
-from backend.decode_utils import greedy_ctc_decode
+from backend.decode_utils import greedy_ctc_decode, ascii_safe_path
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -231,7 +231,7 @@ def _get_beam_decoder(model_id: str, with_lm: bool = True) -> tuple[Optional[obj
         try:
             decoder = build_ctcdecoder(
                 labels,
-                kenlm_model_path=lm_path,
+                kenlm_model_path=ascii_safe_path(lm_path),  # Türkçe yol → ASCII temp
                 alpha=alpha,
                 beta=beta,
                 unigrams=unigrams,

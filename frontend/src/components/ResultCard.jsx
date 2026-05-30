@@ -9,7 +9,7 @@ import { Icon } from '../lib/icons.jsx'
  *   rightMeta: Header sağına küçük bilgi (süre vb.)
  *   emptyHint: Boş iken gösterilecek metin
  */
-export function ResultCard({ rawText, rightMeta, emptyHint = 'Video yükleyip tahmin başlat.' }) {
+export function ResultCard({ rawText, rightMeta, emptyHint = 'Video yükleyip tahmin başlat.', title = 'Derin Analiz ve Transkript', label = 'Dudak Okuma Metni' }) {
   const [copied, setCopied] = useState(null)
 
   const copy = async (key, text) => {
@@ -26,7 +26,7 @@ export function ResultCard({ rawText, rightMeta, emptyHint = 'Video yükleyip ta
   return (
     <section className="card">
       <div className="card-header">
-        <h2 className="card-title">Sonuç</h2>
+        <h2 className="card-title">{title}</h2>
         {rightMeta && (
           <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
             {rightMeta}
@@ -36,7 +36,7 @@ export function ResultCard({ rawText, rightMeta, emptyHint = 'Video yükleyip ta
 
       <div className="card-body" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
         <div>
-          <div className="result-label">Ham çıktı (fonem greedy)</div>
+          <div className="result-label">{label}</div>
           <div className="result-box primary">
             {rawText ? (
               <>

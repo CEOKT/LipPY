@@ -78,6 +78,26 @@ class LandmarksDetector:
         if backend == 'mediapipe':
             os.environ["GLOG_minloglevel"] = "2"
             os.environ["PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION"] = "python"
+            
+            # --- MEDIAPIPE UNICODE PATH FIX ---
+            try:
+                import mediapipe.python.solution_base as sb
+                import tempfile, shutil
+                
+                orig_mp_root = os.path.dirname(os.path.dirname(sb.__file__))
+                temp_site_packages = os.path.join(tempfile.gettempdir(), 'lippy_mp_env')
+                temp_mp_root = os.path.join(temp_site_packages, 'mediapipe')
+                temp_mp_modules = os.path.join(temp_mp_root, 'modules')
+                
+                if not os.path.exists(temp_mp_modules):
+                    os.makedirs(temp_mp_root, exist_ok=True)
+                    shutil.copytree(os.path.join(orig_mp_root, 'modules'), temp_mp_modules)
+                
+                sb.__file__ = os.path.join(temp_mp_root, "python", "solution_base.py")
+            except Exception as e:
+                print(f"[Detector] MediaPipe path patch failed: {e}")
+            # ----------------------------------
+            
             import mediapipe as mp
             self.mp_face_mesh = mp.solutions.face_mesh
             self.detect = self._detect_mediapipe

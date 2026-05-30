@@ -6,15 +6,18 @@ import { Header } from './components/Header.jsx'
 import { ModeTabs } from './components/ModeTabs.jsx'
 import { Toast } from './components/Toast.jsx'
 import { ShortVideoMode } from './modes/ShortVideoMode.jsx'
-import { LongVideoMode } from './modes/LongVideoMode.jsx'
 import { LiveCaptureMode } from './modes/LiveCaptureMode.jsx'
 
 function App() {
   const [theme, setTheme] = useState(() =>
     localStorage.getItem('lippy-theme') ||
-    (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+    (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
   )
-  const [mode, setMode] = useState(() => localStorage.getItem('lippy-mode') || 'short')
+  const [mode, setMode] = useState(() => {
+    const stored = localStorage.getItem('lippy-mode')
+    if (stored === 'video' || stored === 'live') return stored
+    return 'video'
+  })
 
   const [health, setHealth] = useState({ status: 'checking' })
   const [models, setModels] = useState([])
@@ -54,11 +57,8 @@ function App() {
       <ModeTabs mode={mode} setMode={setMode} />
 
       <main className="app-main">
-        {mode === 'short' && (
+        {mode === 'video' && (
           <ShortVideoMode models={models} setToast={setToast} />
-        )}
-        {mode === 'long' && (
-          <LongVideoMode models={models} setToast={setToast} />
         )}
         {mode === 'live' && (
           <LiveCaptureMode models={models} setToast={setToast} />

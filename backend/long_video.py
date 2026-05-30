@@ -37,8 +37,15 @@ _vad_model = None
 def _load_vad():
     global _vad_model
     if _vad_model is None:
-        from silero_vad import load_silero_vad
-        _vad_model = load_silero_vad()
+        import os, shutil, torch
+        import silero_vad
+        original_path = os.path.join(os.path.dirname(silero_vad.__file__), "data", "silero_vad.jit")
+        temp_path = os.path.join(os.environ.get("TEMP", "C:\\temp"), "silero_vad.jit")
+        if not os.path.exists(temp_path):
+            os.makedirs(os.path.dirname(temp_path), exist_ok=True)
+            shutil.copy2(original_path, temp_path)
+        _vad_model = torch.jit.load(temp_path)
+        _vad_model.eval()
     return _vad_model
 
 
@@ -67,9 +74,12 @@ def _extract_audio(video_path: str) -> Optional[str]:
 
 def _vad_segments(audio_path: str) -> list[tuple[float, float]]:
     """silero-VAD ile konusma segmentleri. max SEG_MAX_SEC (otomatik bolunur)."""
-    from silero_vad import read_audio, get_speech_timestamps
+    from silero_vad import get_speech_timestamps
+    import soundfile as sf
+    import torch
     model = _load_vad()
-    wav = read_audio(audio_path, sampling_rate=SAMPLE_RATE)
+    wav_np, _ = sf.read(audio_path, dtype='float32')
+    wav = torch.from_numpy(wav_np).float()
     ts = get_speech_timestamps(
         wav, model,
         sampling_rate=SAMPLE_RATE,
@@ -138,20 +148,66 @@ def _cut_segment(video_path: str, start: float, end: float) -> Optional[bytes]:
     return None
 
 
-def _infer_segment(seg_bytes: bytes, model_id: str) -> Optional[str]:
-    """Segment bytes → metin. model_id'ye gore uygun inference (blocking)."""
+def _infer_segment_detailed(
+    seg_bytes: bytes, model_id: str, decode_mode: str = "beam_lm"
+) -> tuple[str, Optional[str], dict]:
+    """Segment bytes → (text, reason, info).
+
+    text='' + reason set → bu segment için metin çıkmadı (boş gösterilecek).
+    reason None → text geçerli.
+    info: {'audio_mode': ..., 'frames': ...} (tanı/log için)
+
+    reason değerleri (kullanıcıya gösterilir):
+      'Dudak algılanmadı'      — ROI/yüz bulunamadı
+      'Anlaşılır konuşma yok'  — model boş/(boş) döndü
+      'Net konuşma yok'        — halüsinasyon filtresine takıldı
+      'Çözümlenemedi' / 'Hata' — beklenmeyen durum
+    """
+    info: dict = {}
     try:
         if model_id == "av-fusion":
             from backend.av_fusion import infer_av_fusion
-            ok, text, _ = infer_av_fusion(seg_bytes, None, decode_mode="beam_lm")
+            ok, text, details = infer_av_fusion(seg_bytes, None, decode_mode=decode_mode)
         else:  # "video" (video-only)
             from backend.inference import infer_from_video_bytes
-            ok, text, _ = infer_from_video_bytes(seg_bytes, model_id=model_id, decode_mode="beam_lm")
-        if ok and text and text != "(boş)":
-            return text.strip()
+            ok, text, details = infer_from_video_bytes(seg_bytes, model_id=model_id, decode_mode=decode_mode)
+
+        info = {
+            "audio_mode": details.get("audio_mode", "normal"),
+            "frames": details.get("frames"),
+        }
+        print(f"[seg] ok={ok}, text='{text}', audio_mode={info['audio_mode']}, "
+              f"frames={info['frames']}, decode={decode_mode}, err={details.get('error')}",
+              flush=True)
+
+        if not ok:
+            err = (details.get("error") or "").lower()
+            if any(k in err for k in ("yüz", "yuz", "face", "roi", "landmark", "dudak")):
+                return "", "Dudak algılanmadı", info
+            return "", "Çözümlenemedi", info
+
+        text = (text or "").strip()
+        if not text or text == "(boş)":
+            return "", "Anlaşılır konuşma yok", info
+
+        # Halüsinasyon kontrolü: çoğunlukla sesli harften oluşan çöp çıktı
+        vowels = "aeıioöuü"
+        consonant_count = sum(1 for c in text.lower() if c.isalpha() and c not in vowels)
+        if len(text) > 3 and consonant_count < len(text) * 0.15:
+            print(f"[seg] Halüsinasyon tespit edildi: '{text}'", flush=True)
+            return "", "Net konuşma yok", info
+
+        return text, None, info
+
     except Exception as e:
-        print(f"[long_video] segment inference hatasi: {e}")
-    return None
+        print(f"[seg] inference hatasi: {e}", flush=True)
+        return "", "Hata", info
+
+
+def _infer_segment(seg_bytes: bytes, model_id: str, decode_mode: str = "beam_lm") -> Optional[str]:
+    """Geriye-uyumlu sarmalayıcı: metin ya da None."""
+    text, _, _ = _infer_segment_detailed(seg_bytes, model_id, decode_mode)
+    return text or None
 
 
 async def _emit(job: dict, event: dict):
@@ -159,7 +215,7 @@ async def _emit(job: dict, event: dict):
     await job["queue"].put(event)
 
 
-async def process_long_video(job_id: str, video_path: str, model_id: str):
+async def process_long_video(job_id: str, video_path: str, model_id: str, decode_mode: str = "beam_lm"):
     """Ana isleme task'i (asyncio). Blocking islemler to_thread ile."""
     job = _jobs[job_id]
     try:
@@ -208,19 +264,22 @@ async def process_long_video(job_id: str, video_path: str, model_id: str):
                 return
 
             seg_bytes = await asyncio.to_thread(_cut_segment, video_path, start, end)
-            text = None
+            text, reason = "", "Çözümlenemedi"
             if seg_bytes:
-                text = await asyncio.to_thread(_infer_segment, seg_bytes, model_id)
+                text, reason, _info = await asyncio.to_thread(
+                    _infer_segment_detailed, seg_bytes, model_id, decode_mode
+                )
 
             progress = (i + 1) / n * 100
-            if text:
-                seg = {"start": round(start, 2), "end": round(end, 2), "text": text}
-                transcript.append(seg)
-                await _emit(job, {"status": "processing", "phase": "inference",
-                                  "progress": progress, "partial_segments": [seg]})
-            else:
-                await _emit(job, {"status": "processing", "phase": "inference",
-                                  "progress": progress})
+            # Zaman atlaması olmasın: HER segment emit edilir. Metin yoksa
+            # 'empty' + 'reason' ile placeholder gösterilir (video ile senkron kalır).
+            seg = {"start": round(start, 2), "end": round(end, 2), "text": text}
+            if not text:
+                seg["empty"] = True
+                seg["reason"] = reason
+            transcript.append(seg)
+            await _emit(job, {"status": "processing", "phase": "inference",
+                              "progress": progress, "partial_segments": [seg]})
 
         # Done
         job["status"] = "done"
@@ -233,15 +292,92 @@ async def process_long_video(job_id: str, video_path: str, model_id: str):
         job["error"] = str(e)
         await _emit(job, {"status": "error", "error": str(e)})
         print(f"[long_video] job {job_id} hata: {e}")
-    finally:
-        try:
-            os.unlink(video_path)
-        except OSError:
-            pass
+    # NOT: kaynak video SİLİNMEZ — replay için MP4'e çevrilecek (clip endpoint).
+    # Eski job dosyaları create_job içinde TTL ile temizlenir.
 
 
-def create_job(video_bytes: bytes, model_id: str) -> str:
+def _cleanup_old_jobs(ttl_sec: int = 1800) -> None:
+    """Eski job'ların disk dosyalarını (kaynak + mp4) temizle."""
+    now = time.time()
+    for jid, job in list(_jobs.items()):
+        if now - job.get("created", now) > ttl_sec:
+            for key in ("video_path", "clip_path"):
+                p = job.get(key)
+                if p and os.path.exists(p):
+                    try:
+                        os.unlink(p)
+                    except OSError:
+                        pass
+            _jobs.pop(jid, None)
+
+
+def _probe_streams(path: str) -> str:
+    """Dosyadaki stream'leri ffprobe-style döndür (tanı için)."""
+    try:
+        r = subprocess.run(
+            [_ffmpeg_exe(), "-i", path],
+            capture_output=True, timeout=10, text=True,
+        )
+        lines = [l.strip() for l in (r.stderr or "").splitlines()
+                 if "Stream" in l or "Duration" in l]
+        return " | ".join(lines)
+    except Exception as e:
+        return f"probe-err: {e}"
+
+
+def _convert_to_mp4(src_path: str) -> Optional[str]:
+    """Kayıt (webm) → temiz oynatılabilir MP4 (h264 + aac, faststart).
+
+    Tarayıcı MediaRecorder WebM'ini blob olarak oynatırken sesi çalmıyor;
+    MP4 bu sorunu çözer (ses + doğru süre).
+    """
+    out = src_path + ".play.mp4"
+    if os.path.exists(out) and os.path.getsize(out) > 1000:
+        print(f"[clip mp4] cache hit: {out}", flush=True)
+        print(f"[clip mp4] MP4 streams: {_probe_streams(out)}", flush=True)
+        return out
+
+    # Önce KAYNAK dosyada ses var mı (asıl tanı bu!)
+    print(f"[clip mp4] kaynak (webm) streams: {_probe_streams(src_path)}", flush=True)
+
+    try:
+        r = subprocess.run(
+            [_ffmpeg_exe(), "-y", "-i", src_path,
+             "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p",
+             "-c:a", "aac", "-b:a", "128k", "-ac", "2",
+             "-movflags", "+faststart", out],
+            capture_output=True, timeout=120, text=True,
+        )
+        if os.path.exists(out) and os.path.getsize(out) > 1000:
+            print(f"[clip mp4] dönüşüm OK: {out}", flush=True)
+            print(f"[clip mp4] MP4 streams: {_probe_streams(out)}", flush=True)
+            return out
+        print(f"[clip mp4] dönüşüm hatası rc={r.returncode}: {(r.stderr or '')[-500:]}", flush=True)
+    except Exception as e:
+        print(f"[clip mp4] hata: {e}", flush=True)
+    return None
+
+
+def get_clip_path(job_id: str) -> Optional[str]:
+    """Job'ın replay MP4 yolunu döndür (yoksa lazily çevir + cache'le)."""
+    job = _jobs.get(job_id)
+    if not job:
+        return None
+    cached = job.get("clip_path")
+    if cached and os.path.exists(cached):
+        return cached
+    src = job.get("video_path")
+    if not src or not os.path.exists(src):
+        return None
+    mp4 = _convert_to_mp4(src)
+    if mp4:
+        job["clip_path"] = mp4
+    return mp4
+
+
+def create_job(video_bytes: bytes, model_id: str, decode_mode: str = "beam_lm") -> str:
     """Video'yu kaydet, job olustur, isleme task'ini baslat. job_id doner."""
+    _cleanup_old_jobs()
     job_id = str(uuid.uuid4())
     tmp = tempfile.NamedTemporaryFile(suffix=".mp4", delete=False)
     tmp.write(video_bytes)
@@ -257,9 +393,10 @@ def create_job(video_bytes: bytes, model_id: str) -> str:
         "cancel": False,
         "video_path": tmp.name,
         "model_id": model_id,
+        "decode_mode": decode_mode,
         "created": time.time(),
     }
-    asyncio.create_task(process_long_video(job_id, tmp.name, model_id))
+    asyncio.create_task(process_long_video(job_id, tmp.name, model_id, decode_mode))
     return job_id
 
 
@@ -293,7 +430,10 @@ async def stream_events(job_id: str):
         return
     q = job["queue"]
     # Baslangic durumu
-    yield f"data: {json.dumps({'status': job['status'], 'phase': job['phase'], 'progress': job['progress']})}\n\n"
+    initial_event = {'status': job['status'], 'phase': job['phase'], 'progress': job['progress']}
+    if job['status'] == 'done' and job.get('transcript') is not None:
+        initial_event['transcript'] = job['transcript']
+    yield f"data: {json.dumps(initial_event, ensure_ascii=False)}\n\n"
     while True:
         try:
             ev = await asyncio.wait_for(q.get(), timeout=300)

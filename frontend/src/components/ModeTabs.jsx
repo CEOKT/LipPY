@@ -1,17 +1,16 @@
 import { Icon } from '../lib/icons.jsx'
 
 /**
- * 3-mode sekme seçici — Kısa / Uzun / Canlı.
+ * 2-mode sekme seçici — Video Yükle / Canlı Çekim.
  *
  * Props:
- *   mode: 'short' | 'long' | 'live'
+ *   mode: 'video' | 'live'
  *   setMode(m)
  */
 export function ModeTabs({ mode, setMode }) {
   const tabs = [
-    { id: 'short', label: 'Kısa Video', desc: '5-60 sn klip, anlık sonuç', icon: Icon.videoFile },
-    { id: 'long', label: 'Uzun Video', desc: '20 dk+ video, zaman damgalı altyazı', icon: Icon.film },
-    { id: 'live', label: 'Canlı Çekim', desc: 'Webcam + anlık altyazı', icon: Icon.camera },
+    { id: 'video', label: 'Video Yükle', icon: Icon.upload },
+    { id: 'live', label: 'Canlı Çekim', icon: Icon.camera },
   ]
 
   return (
@@ -27,7 +26,6 @@ export function ModeTabs({ mode, setMode }) {
           <span className="mode-tab-icon">{t.icon}</span>
           <span className="mode-tab-label">
             <strong>{t.label}</strong>
-            <small>{t.desc}</small>
           </span>
         </button>
       ))}

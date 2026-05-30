@@ -29,7 +29,7 @@ import time
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import StreamingResponse, FileResponse
 
 from backend.inference import infer_from_video_bytes, list_available_models
 from backend.av_fusion import infer_av_fusion, is_fusion_available
@@ -154,8 +154,12 @@ async def infer(
 async def infer_long(
     file: UploadFile = File(...),
     model: str = Form("av-fusion"),
+    decode_mode: str = Form("beam_lm"),
 ):
-    """Uzun video → VAD segmentasyon → altyazı segmentleri (async job)."""
+    """Uzun video → VAD segmentasyon → altyazı segmentleri (async job).
+
+    decode_mode: 'greedy' (Hızlı) | 'beam_lm' (Bağlamlı, KenLM)
+    """
     content = await file.read()
     if not content:
         raise HTTPException(400, "Boş dosya")
@@ -163,7 +167,7 @@ async def infer_long(
         raise HTTPException(
             413, f"Video çok büyük (max {MAX_LONG_VIDEO_SIZE // (1024 * 1024)} MB)"
         )
-    job_id = long_video.create_job(content, model)
+    job_id = long_video.create_job(content, model, decode_mode)
     return {"job_id": job_id}
 
 
@@ -193,6 +197,15 @@ def job_cancel(job_id: str):
     return {"canceled": True}
 
 
+@app.get("/api/jobs/{job_id}/clip.mp4")
+def job_clip(job_id: str):
+    """Kaydı replay için temiz MP4 olarak döndür (ses + doğru süre)."""
+    path = long_video.get_clip_path(job_id)
+    if not path:
+        raise HTTPException(404, "Klip bulunamadı")
+    return FileResponse(path, media_type="video/mp4", filename="kayit.mp4")
+
+
 # ─── Canlı çekim (WebSocket) ───────────────────────────
 
 @app.websocket("/ws/live")
@@ -204,6 +217,7 @@ async def ws_live(websocket: WebSocket):
     Giden: {type:'raw', text, timestamp, seq} JSON.
     """
     model = websocket.query_params.get("model", "av-fusion")
+    decode = websocket.query_params.get("decode", "beam_lm")
     await websocket.accept()
     seq = 0
     try:
@@ -213,8 +227,10 @@ async def ws_live(websocket: WebSocket):
                 continue
             seq += 1
             try:
-                # long_video._infer_segment WebM bytes alir, model'e gore infer eder (blocking → thread)
-                text = await asyncio.to_thread(long_video._infer_segment, data, model)
+                # WebM bytes → (text, reason, info). Bos ise neden de gonderilir.
+                text, reason, info = await asyncio.to_thread(
+                    long_video._infer_segment_detailed, data, model, decode
+                )
             except Exception as e:
                 await websocket.send_json({"type": "error", "message": str(e)})
                 continue
@@ -222,6 +238,14 @@ async def ws_live(websocket: WebSocket):
                 await websocket.send_json({
                     "type": "raw", "text": text,
                     "timestamp": time.time(), "seq": seq,
+                    "audio_mode": info.get("audio_mode"),
+                })
+            else:
+                # Bos: dudak/konusma yok — frontend bunu transkriptte gosterir
+                await websocket.send_json({
+                    "type": "empty", "reason": reason or "Konuşma / dudak algılanmadı",
+                    "timestamp": time.time(), "seq": seq,
+                    "audio_mode": info.get("audio_mode"),
                 })
     except WebSocketDisconnect:
         pass

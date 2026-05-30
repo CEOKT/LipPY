@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react'
 import { Icon } from '../lib/icons.jsx'
-import { formatBytes } from '../lib/formatters.js'
 
 /**
  * Drag & drop video alanı — kısa ve uzun mode için paylaşımlı.
@@ -24,6 +23,7 @@ export function VideoDropzone({
   videoMeta,
   videoRef,
   disabled = false,
+  aspectRatio = null,
 }) {
   const inputRef = useRef(null)
   const [dragOver, setDragOver] = useState(false)
@@ -53,22 +53,14 @@ export function VideoDropzone({
 
   return (
     <section className="card video-card">
-      <div className="card-header">
-        <h2 className="card-title">Video</h2>
-        {file && !disabled && (
-          <button
-            type="button"
-            className="btn btn-ghost btn-icon"
-            onClick={onClear}
-            aria-label="Temizle"
-          >
-            {Icon.trash}
-          </button>
-        )}
-      </div>
-
       <div
-        className={`dropzone ${videoUrl ? 'has-video' : ''} ${dragOver ? 'drag-over' : ''} ${disabled ? 'disabled' : ''}`}
+
+        className={`dropzone ${videoUrl ? 'has-video' : ''} ${dragOver ? 'drag-over' : ''} ${disabled ? 'disabled' : ''} ${
+          aspectRatio && aspectRatio < 1 ? 'portrait' : ''
+        }`}
+        /* Aspect-ratio sadece boş drop-zone'da: placeholder için sabit kutu.
+           Video yüklenince flex+object-fit:contain ile mevcut alana sığar. */
+        style={!videoUrl && aspectRatio ? { aspectRatio: String(aspectRatio) } : undefined}
         onDragOver={(e) => {
           e.preventDefault()
           if (!disabled) setDragOver(true)
@@ -104,40 +96,6 @@ export function VideoDropzone({
         className="file-input"
         disabled={disabled}
       />
-
-      {!disabled && (
-        <div className="video-actions">
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={() => inputRef.current?.click()}
-            disabled={disabled}
-          >
-            {Icon.upload} {videoUrl ? 'Değiştir' : 'Dosya Seç'}
-          </button>
-        </div>
-      )}
-
-      {file && (
-        <div className="video-meta">
-          <span className="video-meta-item">
-            <strong>{file.name}</strong>
-          </span>
-          <span className="video-meta-item">
-            Boyut: <strong>{formatBytes(file.size)}</strong>
-          </span>
-          {videoMeta && (
-            <>
-              <span className="video-meta-item">
-                Süre: <strong>{videoMeta.duration?.toFixed(1)}s</strong>
-              </span>
-              <span className="video-meta-item">
-                Çözünürlük: <strong>{videoMeta.width}×{videoMeta.height}</strong>
-              </span>
-            </>
-          )}
-        </div>
-      )}
 
       {error && (
         <div className="video-meta">

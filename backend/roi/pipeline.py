@@ -81,7 +81,7 @@ def _read_video_rgb(video_path: str) -> Optional[np.ndarray]:
     target_total = max(1, int(round(src_total * TARGET_FPS / src_fps)))
     target_indices = np.linspace(0, src_total - 1, target_total).astype(int)
     resampled = [frames[i] for i in target_indices]
-    print(f"[Pipeline] Video FPS={src_fps:.1f} → resample {src_total} → {target_total} frame ({TARGET_FPS} fps)")
+    print(f"[Pipeline] Video FPS={src_fps:.1f} -> resample {src_total} -> {target_total} frame ({TARGET_FPS} fps)")
     return np.asarray(resampled, dtype=np.uint8)
 
 
