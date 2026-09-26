@@ -1,74 +1,91 @@
-/* LipPY — cream/beige + forest green theme */
+/* Vora — Türkçe Dudak Okuma · cosmic dark + glassmorphism */
 
 :root {
-  /* Light (cream) — default */
-  --bg-0: #efe7d2;
-  --bg-1: #fbf6e6;
-  --bg-2: #f3ecd6;
-  --bg-3: #e7dec3;
-  --border: #d8ceae;
-  --border-strong: #c0b58e;
+  /* Dark cosmic — varsayılan (mockup teması) */
+  --bg-0: #0a0a1f;          /* en arka — derin gece */
+  --bg-1: rgba(20, 16, 40, 0.55);  /* cam panel — saydam */
+  --bg-2: rgba(28, 22, 55, 0.45);
+  --bg-3: rgba(40, 32, 75, 0.55);
+  --border: rgba(155, 130, 255, 0.16);
+  --border-strong: rgba(155, 130, 255, 0.30);
+  --glass-edge: rgba(255, 255, 255, 0.06);  /* iç parlama (highlight) */
 
-  --text-1: #1d2a1f;
-  --text-2: #3a4538;
-  --text-3: #586251;
-  --text-muted: #8a8f7d;
+  --text-1: #ffffff;
+  --text-2: #c8c2e0;
+  --text-3: #948cc0;
+  --text-muted: #6e6790;
 
-  --accent: #1f4530;          /* deep forest green */
-  --accent-soft: #2f6346;     /* hover */
-  --accent-strong: #15321f;   /* primary cta */
-  --accent-glow: rgba(31, 69, 48, 0.18);
-  --accent-badge-bg: #d6e3d4; /* soft green pill bg */
-  --accent-badge-fg: #1f4530;
+  --accent: #a78bfa;           /* violet */
+  --accent-soft: #c4a8ff;
+  --accent-strong: #8b5cf6;
+  --accent-deep: #6d28d9;
+  --accent-glow: rgba(167, 139, 250, 0.35);
+  --accent-badge-bg: rgba(167, 139, 250, 0.16);
+  --accent-badge-fg: #d4c4ff;
 
-  --success: #2f6346;
-  --success-soft: #4a7d5f;
-  --warning: #b58013;
-  --error: #b3311f;
-  --error-soft: #c4503f;
+  /* Yardımcı renkler — derinlik geçişleri için */
+  --cyan: #14e0c8;             /* teal/cyan accent — vurgular */
+  --cyan-soft: #5af4dd;
+  --cyan-glow: rgba(20, 224, 200, 0.28);
+  --pink: #ec4899;             /* sıcak nokta */
 
-  --radius-sm: 6px;
-  --radius: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 22px;          /* pill */
+  --success: #10b981;
+  --success-soft: #34d399;
+  --warning: #f59e0b;
+  --error: #f43f5e;
+  --error-soft: #fb7185;
 
-  --shadow-sm: 0 1px 2px rgba(60, 50, 20, 0.06);
-  --shadow: 0 6px 18px rgba(60, 50, 20, 0.10);
-  --shadow-lg: 0 16px 36px rgba(60, 50, 20, 0.14);
-  --shadow-glow: 0 0 0 1px var(--accent-glow), 0 4px 16px var(--accent-glow);
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
 
-  --font-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, "Cascadia Code", "Fira Code", Consolas, "Courier New", monospace;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.40);
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.50);
+  --shadow-lg: 0 22px 60px rgba(0, 0, 0, 0.65);
+  --shadow-glow: 0 0 0 1px var(--accent-glow), 0 8px 32px var(--accent-glow);
+  --shadow-inner: inset 0 1px 0 var(--glass-edge);
 
-  color-scheme: light;
-}
-
-:root[data-theme="dark"] {
-  /* Dark — moody forest, keeps the green identity */
-  --bg-0: #14201a;
-  --bg-1: #1c2b22;
-  --bg-2: #243528;
-  --bg-3: #2f4233;
-  --border: #36473a;
-  --border-strong: #4a5e4d;
-
-  --text-1: #f1ead0;
-  --text-2: #d6cfa8;
-  --text-3: #a8a987;
-  --text-muted: #7d8270;
-
-  --accent: #6fb287;
-  --accent-soft: #8ac79e;
-  --accent-strong: #95d2a8;
-  --accent-glow: rgba(111, 178, 135, 0.22);
-  --accent-badge-bg: rgba(111, 178, 135, 0.18);
-  --accent-badge-fg: #b7e2c4;
-
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
-  --shadow-lg: 0 16px 36px rgba(0, 0, 0, 0.55);
+  --font-body: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", "Fira Code", Consolas, monospace;
 
   color-scheme: dark;
+}
+
+/* Light variant (opsiyonel — kullanıcı theme toggle ile geçebilir) */
+:root[data-theme="light"] {
+  --bg-0: #eef0ff;
+  --bg-1: rgba(255, 255, 255, 0.72);
+  --bg-2: rgba(248, 248, 255, 0.68);
+  --bg-3: rgba(238, 238, 252, 0.78);
+  --border: rgba(80, 60, 180, 0.14);
+  --border-strong: rgba(80, 60, 180, 0.28);
+  --glass-edge: rgba(255, 255, 255, 0.85);
+
+  --text-1: #1a1530;
+  --text-2: #3a3360;
+  --text-3: #5e5680;
+  --text-muted: #8a85a8;
+
+  --accent: #7c3aed;
+  --accent-soft: #8b5cf6;
+  --accent-strong: #6d28d9;
+  --accent-deep: #5b21b6;
+  --accent-glow: rgba(124, 58, 237, 0.20);
+  --accent-badge-bg: rgba(124, 58, 237, 0.10);
+  --accent-badge-fg: #6d28d9;
+
+  --cyan: #06b6a4;
+  --cyan-soft: #14e0c8;
+  --cyan-glow: rgba(6, 182, 164, 0.20);
+  --pink: #db2777;
+
+  --shadow-sm: 0 1px 2px rgba(60, 40, 120, 0.06);
+  --shadow: 0 10px 30px rgba(60, 40, 120, 0.12);
+  --shadow-lg: 0 22px 60px rgba(60, 40, 120, 0.18);
+
+  color-scheme: light;
 }
 
 * {
@@ -90,10 +107,22 @@ body {
   color: var(--text-1);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  /* Cosmic nebula — derinlik için 4 katmanlı radial gradient */
   background-image:
-    radial-gradient(circle at 18% 8%, var(--accent-glow) 0%, transparent 42%),
-    radial-gradient(circle at 82% 92%, rgba(31, 69, 48, 0.08) 0%, transparent 40%);
+    radial-gradient(ellipse 80% 60% at 15% 0%, rgba(124, 58, 237, 0.35) 0%, transparent 55%),
+    radial-gradient(ellipse 70% 50% at 85% 10%, rgba(20, 224, 200, 0.18) 0%, transparent 55%),
+    radial-gradient(ellipse 90% 70% at 50% 100%, rgba(167, 139, 250, 0.22) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 100% 60%, rgba(236, 72, 153, 0.10) 0%, transparent 55%),
+    linear-gradient(180deg, #0a0a1f 0%, #0d0a25 50%, #0a0820 100%);
   background-attachment: fixed;
+}
+
+:root[data-theme="light"] body {
+  background-image:
+    radial-gradient(ellipse 80% 60% at 15% 0%, rgba(124, 58, 237, 0.18) 0%, transparent 55%),
+    radial-gradient(ellipse 70% 50% at 85% 10%, rgba(6, 182, 164, 0.10) 0%, transparent 55%),
+    radial-gradient(ellipse 90% 70% at 50% 100%, rgba(167, 139, 250, 0.12) 0%, transparent 60%),
+    linear-gradient(180deg, #eef0ff 0%, #f0f0fc 100%);
 }
 
 #root {

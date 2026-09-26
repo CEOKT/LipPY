@@ -1995,3 +1995,573 @@ body {
   display: flex;
   flex-direction: column;
 }
+
+/* ═══════════════════════════════════════════════════════════
+   VORA — Cosmic Dark + Glassmorphism override katmanı
+   Tüm üst kuralları ezer (mockup'tan birebir kimlik).
+   ═══════════════════════════════════════════════════════════ */
+
+/* Yumuşak floating orb'lar — derinlik için arka plana hareketsiz */
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  inset: auto;
+  pointer-events: none;
+  z-index: 0;
+  filter: blur(80px);
+  opacity: 0.55;
+}
+body::before {
+  top: -10vh; left: -8vw;
+  width: 60vw; height: 60vw;
+  background: radial-gradient(circle, rgba(124, 58, 237, 0.45) 0%, transparent 65%);
+}
+body::after {
+  bottom: -15vh; right: -10vw;
+  width: 55vw; height: 55vw;
+  background: radial-gradient(circle, rgba(20, 224, 200, 0.35) 0%, transparent 65%);
+}
+
+.app, .app-header, .app-main, .mode-tabs, .app-footer { position: relative; z-index: 1; }
+
+/* ─── HEADER ─────────────────────────────────────────────── */
+.app-header {
+  background: linear-gradient(180deg,
+    rgba(20, 16, 40, 0.65) 0%,
+    rgba(20, 16, 40, 0.35) 100%);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  padding: 0.7rem 1.5rem;
+  box-shadow:
+    0 1px 0 var(--glass-edge) inset,
+    0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+:root[data-theme="light"] .app-header {
+  background: linear-gradient(180deg, rgba(255,255,255,0.85), rgba(255,255,255,0.55));
+}
+
+.brand-title {
+  font-size: 1.7rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-1);
+  background: linear-gradient(135deg, #fff 0%, #c4a8ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+:root[data-theme="light"] .brand-title {
+  background: linear-gradient(135deg, var(--accent-strong), var(--accent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.brand-subtitle {
+  font-size: 0.62rem;
+  color: var(--text-3);
+  letter-spacing: 0.22em;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.status-chip {
+  background: rgba(20, 224, 200, 0.10);
+  border: 1px solid rgba(20, 224, 200, 0.30);
+  color: var(--cyan-soft);
+  border-radius: var(--radius-pill);
+  padding: 0.4rem 0.85rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.status-chip.ok {
+  color: var(--cyan-soft);
+  border-color: rgba(20, 224, 200, 0.40);
+  box-shadow: 0 0 16px var(--cyan-glow);
+}
+
+.status-chip.err {
+  background: rgba(244, 63, 94, 0.10);
+  border-color: rgba(244, 63, 94, 0.35);
+  color: var(--error-soft);
+}
+
+.status-dot {
+  width: 8px; height: 8px;
+  background: var(--cyan);
+  box-shadow: 0 0 10px var(--cyan-soft);
+}
+
+.theme-toggle {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  color: var(--text-2);
+  border-radius: var(--radius-pill);
+  padding: 0.4rem 0.8rem;
+  backdrop-filter: blur(10px);
+}
+.theme-toggle:hover {
+  background: rgba(255, 255, 255, 0.10);
+  border-color: var(--border-strong);
+}
+
+/* ─── MODE TABS (Video Yükle / Canlı Çekim — gradient pill) ── */
+.mode-tabs {
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: 4px;
+  display: inline-flex;
+  max-width: max-content;
+  grid-template-columns: none !important;
+  gap: 2px;
+  margin: 0.9rem auto 0;
+  box-shadow:
+    var(--shadow-sm),
+    0 1px 0 var(--glass-edge) inset,
+    0 10px 30px rgba(0, 0, 0, 0.30);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+}
+
+.mode-tab {
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-pill);
+  padding: 0.55rem 1.4rem;
+  color: var(--text-3);
+  font-size: 0.88rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.mode-tab:hover {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-2);
+  border: 0;
+}
+
+.mode-tab.active {
+  background: linear-gradient(135deg, var(--accent-strong) 0%, var(--accent-deep) 100%);
+  color: #fff;
+  border: 0;
+  box-shadow:
+    0 4px 14px rgba(139, 92, 246, 0.45),
+    0 0 0 1px rgba(255, 255, 255, 0.10) inset;
+}
+
+.mode-tab-icon { color: currentColor; }
+.mode-tab-label strong { font-weight: 600; }
+
+/* ─── KART / CAM PANEL — temel glass ──────────────────────── */
+.card {
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  box-shadow:
+    var(--shadow),
+    0 1px 0 var(--glass-edge) inset,
+    0 0 0 1px rgba(255, 255, 255, 0.02) inset;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Cam üst-parlama efekti */
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.20) 50%,
+    transparent 100%);
+  pointer-events: none;
+}
+
+.card-header {
+  border-bottom: 1px solid var(--border);
+  padding: 0.85rem 1.1rem;
+  background: rgba(255, 255, 255, 0.015);
+}
+
+.card-title {
+  color: var(--text-2);
+  letter-spacing: 0.12em;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+/* ─── KONTROL ÇUBUĞU (Ses + Model + BAŞLA) ────────────────── */
+.control-bar {
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  box-shadow:
+    var(--shadow),
+    0 1px 0 var(--glass-edge) inset;
+  padding: 0.7rem 1rem;
+}
+
+.feature-badge {
+  background: var(--accent-badge-bg);
+  border: 1px solid rgba(167, 139, 250, 0.30);
+  color: var(--accent-badge-fg);
+  border-radius: var(--radius-pill);
+  font-weight: 500;
+  padding: 0.4rem 0.85rem 0.4rem 0.7rem;
+}
+
+.feature-badge-icon { color: var(--accent-soft); }
+
+.control-label {
+  color: var(--text-3);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+/* Modern switch */
+.switch-track {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border);
+}
+.switch-thumb {
+  background: linear-gradient(180deg, #fff, #c4c4d6);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.40);
+}
+.switch input:checked + .switch-track {
+  background: linear-gradient(135deg, var(--accent), var(--cyan));
+  border-color: transparent;
+  box-shadow: 0 0 12px var(--accent-glow);
+}
+
+/* Segmented capsule (Hızlı / Bağlamlı) */
+.segmented {
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: 3px;
+}
+
+.segmented-option {
+  color: var(--text-3);
+  font-weight: 500;
+  background: transparent;
+  border-radius: var(--radius-pill);
+  padding: 0.36rem 0.95rem;
+}
+
+.segmented-option:hover:not(:disabled):not(.active) {
+  color: var(--text-2);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.segmented-option.active {
+  background: linear-gradient(135deg, var(--accent-strong), var(--accent-deep));
+  color: #fff;
+  box-shadow:
+    0 4px 12px rgba(139, 92, 246, 0.40),
+    0 1px 0 rgba(255, 255, 255, 0.15) inset;
+}
+
+/* Options-row idle paneli */
+.options-row {
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: var(--shadow), 0 1px 0 var(--glass-edge) inset;
+  padding: 0.65rem 1rem;
+}
+
+/* ─── BAŞLA pill (gradient + glow) ─────────────────────────── */
+.btn-pill-start {
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-deep) 60%, var(--accent) 100%);
+  border: 0;
+  color: #fff;
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 0.78rem 1.7rem;
+  min-width: 150px;
+  box-shadow:
+    0 8px 24px rgba(139, 92, 246, 0.50),
+    0 0 0 1px rgba(255, 255, 255, 0.15) inset,
+    0 1px 0 rgba(255, 255, 255, 0.30) inset;
+  transition: transform 0.08s, box-shadow 0.15s, filter 0.15s;
+}
+
+.btn-pill-start:not(:disabled):hover {
+  background: linear-gradient(135deg, var(--accent-soft) 0%, var(--accent) 60%, var(--accent-soft) 100%);
+  border: 0;
+  box-shadow:
+    0 12px 32px rgba(139, 92, 246, 0.60),
+    0 0 0 1px rgba(255, 255, 255, 0.20) inset;
+  filter: brightness(1.06);
+}
+
+.btn-pill-start:not(:disabled):active { transform: translateY(1px); }
+
+.btn-pill-start:disabled {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-muted);
+  box-shadow: none;
+}
+
+.btn-pill-start.danger {
+  background: linear-gradient(135deg, var(--error), #be123c);
+  box-shadow: 0 8px 24px rgba(244, 63, 94, 0.45);
+}
+
+/* ─── BOTTOM STRIP ─────────────────────────────────────────── */
+.bottom-strip {
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  box-shadow: var(--shadow), 0 1px 0 var(--glass-edge) inset;
+  padding: 0.5rem 0.85rem;
+}
+
+.bottom-info-meta, .bottom-info-name { color: var(--text-3); }
+.bottom-info-name { color: var(--text-2); font-weight: 500; }
+.bottom-info-dot { color: var(--text-muted); }
+
+/* ─── TRANSKRİPT SEGMENTLERİ ──────────────────────────────── */
+.seg-row {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.seg-row:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--border-strong);
+}
+
+.seg-row.active {
+  background: linear-gradient(135deg,
+    rgba(167, 139, 250, 0.15) 0%,
+    rgba(20, 224, 200, 0.08) 100%);
+  border-color: rgba(167, 139, 250, 0.45);
+  box-shadow:
+    0 0 0 1px rgba(167, 139, 250, 0.30) inset,
+    0 4px 18px rgba(139, 92, 246, 0.20);
+}
+
+.seg-row.past { opacity: 0.62; }
+.seg-time { color: var(--cyan-soft); font-weight: 500; }
+.seg-row.active .seg-time {
+  color: var(--cyan);
+  text-shadow: 0 0 8px var(--cyan-glow);
+}
+.seg-text { color: var(--text-1); }
+.seg-row.active .seg-text { color: #fff; font-weight: 500; }
+
+/* Boş segment */
+.seg-row.empty {
+  background: rgba(245, 158, 11, 0.06);
+  border-color: rgba(245, 158, 11, 0.22);
+  border-style: dashed;
+}
+.seg-text-empty { color: var(--warning); }
+
+/* Result box (transkript kutusu içi) */
+.result-box.primary {
+  background: rgba(0, 0, 0, 0.20);
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 0 var(--glass-edge) inset;
+}
+
+.result-label {
+  color: var(--text-muted);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 0.68rem;
+}
+
+.seg-count { color: var(--cyan-soft); }
+
+/* ─── Run config chip'leri (model + decode etiketi) ────────── */
+.run-config-chip {
+  background: rgba(167, 139, 250, 0.10);
+  border: 1px solid rgba(167, 139, 250, 0.28);
+  color: #d4c4ff;
+  border-radius: var(--radius-pill);
+  padding: 0.22rem 0.6rem;
+  backdrop-filter: blur(8px);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.run-config-chip:nth-child(2) {
+  background: rgba(20, 224, 200, 0.10);
+  border-color: rgba(20, 224, 200, 0.28);
+  color: var(--cyan-soft);
+}
+
+/* ─── Faz banner (işleniyor) ──────────────────────────────── */
+.transcript-phase {
+  background: linear-gradient(135deg,
+    rgba(167, 139, 250, 0.10) 0%,
+    rgba(20, 224, 200, 0.06) 100%);
+  border: 1px solid rgba(167, 139, 250, 0.30);
+}
+
+.phase-name { color: var(--text-1); }
+
+.phase-bar { background: rgba(0, 0, 0, 0.30); }
+.phase-bar-fill {
+  background: linear-gradient(90deg, var(--accent), var(--cyan));
+  box-shadow: 0 0 12px var(--accent-glow);
+}
+
+.loading-dots span {
+  background: var(--accent-soft);
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+
+/* ─── Export butonları ────────────────────────────────────── */
+.btn-export {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border);
+  color: var(--text-2);
+  backdrop-filter: blur(10px);
+}
+
+.btn-export:hover {
+  background: rgba(167, 139, 250, 0.15);
+  border-color: rgba(167, 139, 250, 0.40);
+  color: var(--accent-soft);
+}
+
+/* ─── Video kart (dropzone içi) ───────────────────────────── */
+.dropzone {
+  background: rgba(0, 0, 0, 0.30);
+  border: 2px dashed var(--border-strong);
+}
+
+.dropzone.has-video {
+  background: #000;
+  border: 1px solid var(--border);
+}
+
+.dropzone-placeholder strong { color: var(--text-2); }
+.dropzone-placeholder span { color: var(--text-3); }
+
+/* ─── Drop-zone iç köşe çerçeve (mockup'taki [ ] köşeler) ── */
+.dropzone:not(.has-video)::after {
+  content: '';
+  position: absolute;
+  inset: 18%;
+  pointer-events: none;
+  border-radius: 8px;
+  background:
+    linear-gradient(var(--cyan), var(--cyan)) top left/22px 2px no-repeat,
+    linear-gradient(var(--cyan), var(--cyan)) top left/2px 22px no-repeat,
+    linear-gradient(var(--cyan), var(--cyan)) top right/22px 2px no-repeat,
+    linear-gradient(var(--cyan), var(--cyan)) top right/2px 22px no-repeat,
+    linear-gradient(var(--cyan), var(--cyan)) bottom left/22px 2px no-repeat,
+    linear-gradient(var(--cyan), var(--cyan)) bottom left/2px 22px no-repeat,
+    linear-gradient(var(--cyan), var(--cyan)) bottom right/22px 2px no-repeat,
+    linear-gradient(var(--cyan), var(--cyan)) bottom right/2px 22px no-repeat;
+  opacity: 0.55;
+}
+
+/* ─── App footer (içerikten ayrı, ince) ───────────────────── */
+.app-footer {
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+  background: rgba(20, 16, 40, 0.30);
+  backdrop-filter: blur(20px);
+}
+
+/* Live mode video container */
+.live-video-container {
+  background: #000;
+  border-color: var(--border);
+  box-shadow: 0 1px 0 var(--glass-edge) inset;
+}
+
+.live-indicator {
+  background: linear-gradient(135deg, #f43f5e, #be123c);
+  box-shadow: 0 4px 14px rgba(244, 63, 94, 0.45);
+}
+
+.caption.pending {
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+  border: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+}
+
+.caption.raw {
+  background: rgba(0, 0, 0, 0.55);
+}
+
+/* Alerts */
+.alert-error {
+  background: rgba(244, 63, 94, 0.10);
+  border-color: rgba(244, 63, 94, 0.35);
+  color: var(--error-soft);
+}
+
+.alert-warning {
+  background: rgba(245, 158, 11, 0.10);
+  border-color: rgba(245, 158, 11, 0.35);
+  color: var(--warning);
+}
+
+/* Status icon in result */
+.result-status-icon {
+  background: rgba(245, 158, 11, 0.15);
+  color: var(--warning);
+  box-shadow: 0 0 18px rgba(245, 158, 11, 0.30);
+}
+
+/* İptal çöp butonu */
+.btn-cancel-icon {
+  background: rgba(244, 63, 94, 0.10);
+  border-color: rgba(244, 63, 94, 0.35);
+  color: var(--error-soft);
+}
+
+.btn-cancel-icon:hover {
+  background: var(--error);
+  color: #fff;
+  border-color: var(--error);
+  box-shadow: 0 4px 14px rgba(244, 63, 94, 0.40);
+}
+
+/* Tipografi finesse */
+body, button, input, select {
+  font-feature-settings: 'ss01', 'cv11';
+}
+
+/* Scrollbar — discreet violet */
+.transcript-stream::-webkit-scrollbar,
+.transcript-segments::-webkit-scrollbar { width: 6px; }
+.transcript-stream::-webkit-scrollbar-thumb,
+.transcript-segments::-webkit-scrollbar-thumb {
+  background: rgba(167, 139, 250, 0.25);
+  border-radius: 3px;
+}
+.transcript-stream::-webkit-scrollbar-thumb:hover,
+.transcript-segments::-webkit-scrollbar-thumb:hover {
+  background: rgba(167, 139, 250, 0.45);
+}

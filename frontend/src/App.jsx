@@ -10,11 +10,10 @@ import { LiveCaptureMode } from './modes/LiveCaptureMode.jsx'
 
 function App() {
   const [theme, setTheme] = useState(() =>
-    localStorage.getItem('lippy-theme') ||
-    (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+    localStorage.getItem('vora-theme') || 'dark'
   )
   const [mode, setMode] = useState(() => {
-    const stored = localStorage.getItem('lippy-mode')
+    const stored = localStorage.getItem('vora-mode')
     if (stored === 'video' || stored === 'live') return stored
     return 'video'
   })
@@ -25,11 +24,11 @@ function App() {
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
-    localStorage.setItem('lippy-theme', theme)
+    localStorage.setItem('vora-theme', theme)
   }, [theme])
 
   useEffect(() => {
-    localStorage.setItem('lippy-mode', mode)
+    localStorage.setItem('vora-mode', mode)
   }, [mode])
 
   // Backend health + models (tüm modeler paylaşıyor)
@@ -66,7 +65,7 @@ function App() {
       </main>
 
       <footer className="app-footer">
-        LipPY — Türkçe Dudak Okuma · Video + AV-Fusion (31 fonem CTC) &nbsp;·&nbsp;
+        Vora — Türkçe Dudak Okuma · Video + AV-Fusion (31 fonem CTC) &nbsp;·&nbsp;
         API: <code>{API_BASE}</code>
       </footer>
 
